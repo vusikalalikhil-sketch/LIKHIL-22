@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Attendance Manager</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #080e18;
+            color: #edf3fc;
+            font-family: Arial, sans-serif;
+            padding: 16px
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px
+        }
+
+        h1 {
+            font-size: 25px;
+            margin: 0
+        }
+
+        p {
+            color: #9aa9bd
+        }
+
+        button,
+        input,
+        select {
+            padding: 11px;
+            border-radius: 8px;
+            border: 1px solid #34445a;
+            background: #19283b;
+            color: white
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: bold
+        }
+
+        button:hover {
+            filter: brightness(1.2)
+        }
+
+        .green {
+            background: #19bd60;
+            color: #06160b;
+            border: 0
+        }
+
+        .red {
+            background: #e84c52;
+            color: white;
+            border: 0
+        }
+
+        .blue {
+            background: #246de0;
+            color: white;
+            border: 0
+        }
+
+        .gray {
+            background: #334258;
+            color: white
+        }
+
+        .panel,
+        .card {
+            background: #121e2d;
+            border: 1px solid #283b51;
+            border-radius: 13px;
+            padding: 18px;
+            margin-bottom: 16px
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 12px
+        }
+
+        .muted {
+            color: #98a9bd;
+            font-size: 13px
+        }
+
+        .number {
+            font-size: 27px;
+            font-weight: bold;
+            margin-top: 9px
+        }
+
+        .good {
+            color: #24d48a
+        }
+
+        .bad {
+            color: #ff666b
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 20px 0
+        }
+
+        nav button.active {
+            background: #246de0
+        }
+
+        .subjects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 12px
+        }
+
+        .subject {
+            background: #1a2a3e;
+            padding: 15px;
+            border-radius: 11px;
+            border: 1px solid #35475e
+        }
+
+        .subject-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .subject h3 {
+            margin: 0 0 10px
+        }
+
+        .percent {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            border: 5px solid #20c38c;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+            flex-shrink: 0
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-top: 12px
+        }
+
+        .actions button {
+            flex: 1
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0
+        }
+
+        .form-row>* {
+            flex: 1;
+            min-width: 130px
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 480px
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #304057
+        }
+
+        th {
+            background: #1d3048;
+            color: #b9c9dc
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .warning {
+            color: #ff6868
+        }
+
+        .status {
+            margin: 12px 0;
+            color: #b5c4d5
+        }
+
+        @media(max-width:500px) {
+            body {
+                padding: 9px
+            }
+
+            h1 {
+                font-size: 21px
+            }
+
+            .panel,
+            .card {
+                padding: 13px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header>
+            <div>
+                <h1>◉ Attendance Manager</h1>
+                <p>Student Attendance Management</p>
+            </div>
+            <input type="date" id="todayDate">
+        </header>
+
+        <div class="cards">
+            <div class="card">
+                <div class="muted">Overall Attendance</div>
+                <div class="number" id="overall">0%</div>
+            </div>
+            <div class="card">
+                <div class="muted">Total Classes</div>
+                <div class="number" id="total">0</div>
+            </div>
+            <div class="card">
+                <div class="muted">Present Classes</div>
+                <div class="number good" id="present">0</div>
+            </div>
+            <div class="card">
+                <div class="muted">Absent Classes</div>
+                <div class="number bad" id="absent">0</div>
+            </div>
+        </div>
+
+        <nav>
+            <button class="active" onclick="page('dashboard',this)">Dashboard</button>
+            <button onclick="page('daily',this)">Daily Attendance</button>
+            <button onclick="page('timetable',this)">Time Table</button>
+            <button onclick="page('monthly',this)">Monthly Report</button>
+        </nav>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard">
+            <div class="panel">
+                <div class="subject-top">
+                    <h2>View Subject Details</h2>
+                    <button class="green" onclick="addSubject()">+ Add Subject</button>
+                </div>
+                <div id="subjects" class="subjects"></div>
+            </div>
+        </section>
+
+        <!-- DAILY ATTENDANCE -->
+        <section id="daily" class="hidden">
+            <div class="panel">
+                <h2>Daily Attendance</h2>
+                <div class="form-row">
+                    <input type="date" id="attendanceDate">
+                    <select id="period">
+                        <option value="1">Period 1</option>
+                        <option value="2">Period 2</option>
+                        <option value="3">Period 3</option>
+                        <option value="4">Period 4</option>
+                        <option value="5">Period 5</option>
+                        <option value="6">Period 6</option>
+                        <option value="7">Period 7</option>
+                        <option value="8">Period 8</option>
+                    </select>
+                    <select id="subjectSelect"></select>
+                </div>
+                <div class="actions">
+                    <button class="green" onclick="mark('Present')">✓ Present</button>
+                    <button class="red" onclick="mark('Absent')">✕ Absent</button>
+                </div>
+                <p id="message"></p>
+            </div>
+
+            <div class="panel">
+                <h2>Attendance History</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Period</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TIME TABLE -->
+        <section id="timetable" class="hidden">
+            <div class="panel">
+                <h2>Time Table</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>Subject</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule"></tbody>
+                    </table>
+                </div>
+                <h3>Set Period Subject</h3>
+                <div class="form-row">
+                    <select id="schedulePeriod">
+                        <option value="1">Period 1</option>
+                        <option value="2">Period 2</option>
+                        <option value="3">Period 3</option>
+                        <option value="4">Period 4</option>
+                        <option value="5">Period 5</option>
+                        <option value="6">Period 6</option>
+                        <option value="7">Period 7</option>
+                        <option value="8">Period 8</option>
+                    </select>
+                    <select id="scheduleSubject"></select>
+                    <button class="blue" onclick="saveSchedule()">Save</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MONTHLY REPORT -->
+        <section id="monthly" class="hidden">
+            <div class="panel">
+                <h2>Monthly Attendance Report</h2>
+                <input type="month" id="month">
+                <div id="monthlyReport"></div>
+            </div>
+        </section>
+
+        <div class="panel">
+            <h2>Data Management</h2>
+            <button class="blue" onclick="backup()">Download Backup</button>
+            <button class="gray" onclick="resetAll()">Reset All Data</button>
+            <p class="muted">Attendance data is saved in your browser.</p>
+        </div>
+
+    </div>
+
+    <script>
+        const KEY = "my_attendance_manager";
+
+        const defaultData = {
+            subjects: [
+                "iron making",
+                "casting and solidification",
+                "mechanical behavior of materials",
+                "principles of heat treatment",
+                "non-destructive testing",
+                "social services",
+                "heat treatment lab",
+                "mechanical behavior of materials lab",
+                "introduction to nanotechnology"
+            ],
+            records: [],
+            timetable: {}
+        };
+
+        let data;
+        try {
+            data = JSON.parse(localStorage.getItem(KEY)) || defaultData;
+        } catch (e) {
+            data = defaultData;
+        }
+
+        function today() {
+            const d = new Date();
+            return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        }
+
+        document.getElementById("todayDate").value = today();
+        document.getElementById("attendanceDate").value = today();
+        document.getElementById("month").value = today().slice(0, 7);
+
+        function save() {
+            localStorage.setItem(KEY, JSON.stringify(data));
+        }
+
+        function percentage(p, t) {
+            return t ? (p / t * 100).toFixed(1) : "0.0";
+        }
+
+        function page(id, btn) {
+            ["dashboard", "daily", "timetable", "monthly"].forEach(x => {
+                document.getElementById(x).classList.toggle("hidden", x !== id);
+            });
+            document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+            btn.classList.add("active");
+            if (id === "monthly") renderMonthly();
+        }
+
+        function addSubject() {
+            const name = prompt("Enter new subject name:");
+            if (!name || !name.trim()) return;
+            const clean = name.trim();
+            if (data.subjects.some(s => s.toLowerCase() === clean.toLowerCase())) {
+                alert("Subject already exists!");
+                return;
+            }
+            data.subjects.push(clean);
+            save(); render();
+        }
+
+        function editSubject(oldName) {
+            const name = prompt("Enter new subject name:", oldName);
+            if (!name || !name.trim()) return;
+            const clean = name.trim();
+            if (data.subjects.some(s => s.toLowerCase() === clean.toLowerCase())) {
+                alert("This subject already exists!");
+                return;
+            }
+            data.subjects = data.subjects.map(s => s === oldName ? clean : s);
+            data.records.forEach(r => {
+                if (r.subject === oldName) r.subject = clean;
+            });
+            Object.keys(data.timetable).forEach(k => {
+                if (data.timetable[k] === oldName) data.timetable[k] = clean;
+            });
+            save(); render();
+        }
+
+        function deleteSubject(name) {
+            if (!confirm("Delete " + name + " and its attendance records?")) return;
+            data.subjects = data.subjects.filter(s => s !== name);
+            data.records = data.records.filter(r => r.subject !== name);
+            Object.keys(data.timetable).forEach(k => {
+                if (data.timetable[k] === name) delete data.timetable[k];
+            });
+            save(); render();
+        }
+
+        function fillSelects() {
+            ["subjectSelect", "scheduleSubject"].forEach(id => {
+                const el = document.getElementById(id);
+                const old = el.value;
+                el.innerHTML = "";
+                data.subjects.forEach(s => {
+                    const op = document.createElement("option");
+                    op.value = s; op.textContent = s;
+                    el.appendChild(op);
+                });
+                if (data.subjects.includes(old)) el.value = old;
+            });
+        }
+
+        function mark(status) {
+            const subject = document.getElementById("subjectSelect").value;
+            const period = document.getElementById("period").value;
+            const date = document.getElementById("attendanceDate").value;
+            if (!subject || !date) {
+                alert("Select subject and date");
+                return;
+            }
+            const old = data.records.find(r =>
+                r.subject === subject && r.period === period && r.date === date
+            );
+            if (old) old.status = status;
+            else data.records.push({ subject, period, date, status });
+            save();
+            document.getElementById("message").textContent =
+                subject + " marked " + status + " successfully!";
+            render();
+        }
+
+        function quickMark(subject, status) {
+            const date = document.getElementById("todayDate").value || today();
+            const period = document.getElementById("period").value;
+            const old = data.records.find(r =>
+                r.subject === subject && r.period === period && r.date === date
+            );
+            if (old) old.status = status;
+            else data.records.push({ subject, period, date, status });
+            save(); render();
+        }
+
+        function render() {
+            const total = data.records.length;
+            const p = data.records.filter(r => r.status === "Present").length;
+            document.getElementById("overall").textContent = percentage(p, total) + "%";
+            document.getElementById("total").textContent = total;
+            document.getElementById("present").textContent = p;
+            document.getElementById("absent").textContent = total - p;
+
+            const box = document.getElementById("subjects");
+            box.innerHTML = "";
+
+            data.subjects.forEach(name => {
+                const rows = data.records.filter(r => r.subject === name);
+                const present = rows.filter(r => r.status === "Present").length;
+                const percent = Number(percentage(present, rows.length));
+                const color = percent < 75 ? "#ee5555" : "#21bd91";
+
+                const card = document.createElement("div");
+                card.className = "subject";
+                card.innerHTML = `
+   <div class="subject-top">
+    <div>
+     <h3></h3>
+     <div class="muted">Attendance: ${present}/${rows.length}</div>
+     <p class="${percent < 75 ? 'bad' : 'good'}">
+      ${percent < 75 && rows.length ? '⚠ Below 75%' : 'On Track'}
+     </p>
+    </div>
+    <div class="percent" style="border-color:${color}">${percent}%</div>
+   </div>
+   <div class="actions">
+    <button class="green">✓</button>
+    <button class="red">✕</button>
+    <button class="blue">Edit</button>
+    <button class="gray">Delete</button>
+   </div>
+  `;
+                card.querySelector("h3").textContent = name;
+                const buttons = card.querySelectorAll("button");
+                buttons[0].onclick = () => quickMark(name, "Present");
+                buttons[1].onclick = () => quickMark(name, "Absent");
+                buttons[2].onclick = () => editSubject(name);
+                buttons[3].onclick = () => deleteSubject(name);
+                box.appendChild(card);
+            });
+
+            fillSelects();
+            renderHistory();
+            renderSchedule();
+            renderMonthly();
+        }
+
+        function renderHistory() {
+            const body = document.getElementById("history");
+            body.innerHTML = "";
+            [...data.records].sort((a, b) => b.date.localeCompare(a.date) || b.period - a.period).forEach(r => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+   <td>${r.date}</td>
+   <td>Period ${r.period}</td>
+   <td></td>
+   <td class="${r.status === "Present" ? 'good' : 'bad'}">${r.status}</td>
+   <td><button class="red">Delete</button></td>
+  `;
+                tr.children[2].textContent = r.subject;
+                tr.querySelector("button").onclick = () => {
+                    if (confirm("Delete this record?")) {
+                        data.records = data.records.filter(x => x !== r);
+                        save(); render();
+                    }
+                };
+                body.appendChild(tr);
+            });
+        }
+
+        function saveSchedule() {
+            const period = document.getElementById("schedulePeriod").value;
+            const subject = document.getElementById("scheduleSubject").value;
+            if (!subject) return;
+            data.timetable[period] = subject;
+            save(); render();
+        }
+
+        function renderSchedule() {
+            const body = document.getElementById("schedule");
+            body.innerHTML = "";
+            for (let i = 1; i <= 8; i++) {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>Period ${i}</td><td></td>`;
+                tr.children[1].textContent = data.timetable[i] || "Not assigned";
+                body.appendChild(tr);
+            }
+        }
+
+        function renderMonthly() {
+            const month = document.getElementById("month").value;
+            if (!month) return;
+            const records = data.records.filter(r => r.date.startsWith(month));
+            const p = records.filter(r => r.status === "Present").length;
+            let html = `
+ <div class="cards">
+  <div class="card">Total Classes<div class="number">${records.length}</div></div>
+  <div class="card">Present<div class="number good">${p}</div></div>
+  <div class="card">Absent<div class="number bad">${records.length - p}</div></div>
+  <div class="card">Percentage<div class="number">${percentage(p, records.length)}%</div></div>
+ </div><h3>Subject-wise Report</h3>`;
+            data.subjects.forEach(s => {
+                const rows = records.filter(r => r.subject === s);
+                const present = rows.filter(r => r.status === "Present").length;
+                html += `<p>${s}: <b>${percentage(present, rows.length)}%</b> (${present}/${rows.length})</p>`;
+            });
+            document.getElementById("monthlyReport").innerHTML = html;
+        }
+
+        document.getElementById("month").addEventListener("change", renderMonthly);
+
+        function backup() {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = "attendance-backup.json";
+            a.click(); URL.revokeObjectURL(url);
+        }
+
+        function resetAll() {
+            if (!confirm("Delete all subjects and attendance data?")) return;
+            data = { subjects: [], records: [], timetable: {} };
+            save(); render();
+        }
+
+        render();
+    </script>
+</body>
+
+</html>
